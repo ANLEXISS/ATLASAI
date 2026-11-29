@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "atlas-local-assistant"
-version = "0.3.0"
+version = "0.4.0"
 description = "A local, wake-word-driven desktop voice assistant"
 requires-python = ">=3.10"
 dependencies = [
@@ -36,6 +36,9 @@ atlas-model-server = "atlas.model_server:main"
 
 [tool.setuptools.packages.find]
 include = ["atlas*"]
+
+[tool.setuptools.package-data]
+atlas = ["prompts/*.md", "model_presets/*.ini"]
 
 [tool.ruff]
 line-length = 110

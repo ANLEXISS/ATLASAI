@@ -25,6 +25,11 @@ The contacts file and conversation log may contain personal data. The current
 application does not encrypt them and does not automatically expire old entries.
 Backups and filesystem permissions therefore form part of the security boundary.
 
+`config/user-profile.json` may describe interests and skill levels. It remains
+local, is excluded from version control, and is never modified automatically.
+Profile text is bounded and cannot expand the tool catalog or bypass a write
+confirmation.
+
 ## Protected actions
 
 Atlas asks for an explicit spoken `yes` before:
@@ -38,6 +43,11 @@ addresses are not accepted. Atlas does not expose shell-command execution.
 The local model can only propose allowlisted tools. Unknown tools and malformed
 JSON fail closed. Every Google write requires explicit confirmation; no Google
 delete, sharing, permission-change, or email-send tool exists.
+
+The general, Coder, and profile GGUF files come from Qwen or ggml-org model
+repositories. The Math GGUF is a third-party quantization of Qwen's official
+Math model. Container tags and model revisions are not yet digest-pinned, so a
+production deployment should pin and verify both image and model artifacts.
 
 ## Network behavior
 

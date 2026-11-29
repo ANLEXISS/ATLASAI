@@ -2,7 +2,9 @@
 
 ## Decision
 
-Atlas uses Qwen3-1.7B through a local OpenAI-compatible `llama-server`. It does
+Atlas uses a Qwen3-1.7B general model, Qwen2.5 Coder and Math 1.5B specialists,
+and a Qwen3-0.6B profile adapter through a local OpenAI-compatible
+`llama-server`. It does
 not load Transformers directly into the voice-assistant process. Keeping model
 inference in a separate process provides crash isolation, makes GPU allocation
 observable, and permits a quantized GGUF model without adding another large
@@ -11,10 +13,10 @@ Python ML stack beside Whisper.
 The `atlas-model-server` launcher provides NVIDIA and CPU-only container
 profiles. See `INSTALLATION_PROFILES.md` for the exact runtime boundary.
 
-The selected default is `Qwen3-1.7B-Q4_K_M`. Its quantized weights are roughly
-1.3 GB, which is a more conservative fit than a 3–4B model when Whisper and the
-desktop are sharing a 6 GB RTX 3060. Model quality, latency, VRAM use, and tool
-selection accuracy remain unqualified until the live evaluation is run.
+The runtime loads one role at a time. This is a more conservative fit than a
+larger resident model when Whisper and the desktop share a 6 GB RTX 3060. Model
+quality, switching latency, VRAM use, and tool-selection accuracy remain
+unqualified until the live evaluation is run.
 
 Official references:
 

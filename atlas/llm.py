@@ -10,6 +10,8 @@ import re
 from typing import Any
 from urllib.parse import urlparse
 
+from .user_profile import UserProfile
+
 
 class ModelProtocolError(RuntimeError):
     """Raised when the model does not follow the structured-output contract."""
@@ -86,23 +88,29 @@ class LocalModelClient:
         if not allow_remote and host not in {"127.0.0.1", "localhost", "::1"}:
             raise ValueError("Remote model endpoints require ATLAS_LLM_ALLOW_REMOTE=true")
 
-    def _system_prompt(self, tool_catalog: list[dict[str, Any]]) -> str:
+    def _system_prompt(
+        self,
+        tool_catalog: list[dict[str, Any]],
+        profile: UserProfile | None = None,
+    ) -> str:
         template = self.prompt_path.read_text(encoding="utf-8")
         current_time = datetime.now().astimezone()
+        profile_context = (profile or UserProfile()).prompt_context()
         return (
             template.replace("{{CURRENT_DATETIME}}", current_time.isoformat(timespec="minutes"))
             .replace("{{TIMEZONE}}", str(current_time.tzinfo))
             .replace("{{TOOL_CATALOG}}", json.dumps(tool_catalog, ensure_ascii=False, indent=2))
+            .replace("{{USER_PROFILE}}", profile_context)
         )
 
-    def _complete(self, messages: list[dict[str, str]]) -> str:
+    def _complete(self, messages: list[dict[str, str]], model: str | None = None) -> str:
         import requests
 
         try:
             response = requests.post(
                 f"{self.base_url}/chat/completions",
                 json={
-                    "model": self.model,
+                    "model": model or self.model,
                     "messages": messages,
                     "temperature": 0.1,
                     "max_tokens": self.max_tokens,
@@ -119,12 +127,19 @@ class LocalModelClient:
             raise RuntimeError("The local model server returned non-text content")
         return content
 
-    def decide(self, user_text: str, tool_catalog: list[dict[str, Any]]) -> ModelDecision:
+    def decide(
+        self,
+        user_text: str,
+        tool_catalog: list[dict[str, Any]],
+        *,
+        model: str | None = None,
+        profile: UserProfile | None = None,
+    ) -> ModelDecision:
         messages = [
-            {"role": "system", "content": self._system_prompt(tool_catalog)},
+            {"role": "system", "content": self._system_prompt(tool_catalog, profile)},
             {"role": "user", "content": user_text},
         ]
-        raw = self._complete(messages)
+        raw = self._complete(messages, model)
         return parse_decision(raw, {tool["name"] for tool in tool_catalog})
 
     def summarize_tool_result(
@@ -133,12 +148,15 @@ class LocalModelClient:
         decision: ModelDecision,
         result: Any,
         tool_catalog: list[dict[str, Any]],
+        *,
+        profile: UserProfile | None = None,
+        model: str | None = None,
     ) -> str:
         result_text = json.dumps(result, ensure_ascii=False, default=str)
         if len(result_text) > 20_000:
             result_text = result_text[:20_000] + "...[truncated]"
         messages = [
-            {"role": "system", "content": self._system_prompt(tool_catalog)},
+            {"role": "system", "content": self._system_prompt(tool_catalog, profile)},
             {"role": "user", "content": user_text},
             {
                 "role": "assistant",
@@ -160,7 +178,26 @@ class LocalModelClient:
                 ),
             },
         ]
-        final = parse_decision(self._complete(messages), set())
+        final = parse_decision(self._complete(messages, model), set())
         if final.kind != "answer":
             raise ModelProtocolError("The model attempted a second tool call")
         return final.message
+
+    def adapt_response(self, answer: str, profile: UserProfile, model: str) -> str:
+        """Adapt presentation only; this pass receives no tools or external data."""
+        messages = [
+            {"role": "system", "content": self._system_prompt([], profile)},
+            {
+                "role": "user",
+                "content": (
+                    "Rewrite the answer only to match the user profile's language, detail, and "
+                    "teaching level. Preserve every fact, number, caveat, URL, and instruction. "
+                    "Do not add capabilities or actions. Return an answer JSON object only.\n\n"
+                    f"Original answer:\n{answer}"
+                ),
+            },
+        ]
+        decision = parse_decision(self._complete(messages, model), set())
+        if decision.kind != "answer":
+            raise ModelProtocolError("The profile model attempted a tool call")
+        return decision.message

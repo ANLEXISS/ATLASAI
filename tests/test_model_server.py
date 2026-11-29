@@ -29,7 +29,15 @@ class ModelServerProfileTests(unittest.TestCase):
         profile = RuntimeProfile("nvidia", NVIDIA_IMAGE, 99)
         command = build_command(profile, "podman")
         self.assertIn("--device=nvidia.com/gpu=all", command)
+        self.assertIn("--models-preset", command)
+        self.assertIn("--models-max", command)
+
+    def test_single_profile_keeps_direct_model_mode(self):
+        profile = RuntimeProfile("nvidia", NVIDIA_IMAGE, 99)
+        command = build_command(profile, "podman", suite="single")
+        self.assertIn("-hf", command)
         self.assertIn("99", command)
+        self.assertNotIn("--models-preset", command)
 
     def test_docker_nvidia_command_uses_gpu_flag(self):
         profile = RuntimeProfile("nvidia", NVIDIA_IMAGE, 99)

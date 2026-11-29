@@ -1,6 +1,6 @@
 # Inference installation profiles
 
-Atlas has one application installation and two interchangeable local-inference
+Atlas has one application installation and two interchangeable hardware
 profiles. Both expose the same OpenAI-compatible endpoint at
 `http://127.0.0.1:8080/v1`, so the application, prompt, tests, and Google tool
 boundary do not depend on the selected hardware.
@@ -64,8 +64,9 @@ ATLAS_CONTAINER_ENGINE=podman
 
 The launcher prefers Podman and falls back to Docker. It publishes only
 `127.0.0.1:8080`, uses the persistent `atlas-qwen-cache` volume, and removes the
-runtime container after exit. The first start downloads both the container image
-and Qwen GGUF; subsequent starts reuse the cache.
+runtime container after exit. The adaptive suite downloads each GGUF on first
+use and subsequently reuses the cache. It loads at most one role at a time. Use
+`--suite single` for the previous one-model runtime.
 
 Inspect the exact command without downloading or starting anything:
 

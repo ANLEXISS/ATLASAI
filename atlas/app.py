@@ -13,10 +13,12 @@ from .calendar_store import CalendarStore
 from .config import Settings
 from .intents import Intent, is_explicit_confirmation, parse_command
 from .llm import LocalModelClient
+from .model_routing import KnowledgeDomain, classify_domain
 from .runtime import DesktopConsole, SpeechRuntime, WakeWordDetector
 from .services import EmailService, web_search, wikipedia_summary
 from .tooling import ToolRegistry
 from .weather import WeatherService
+from .user_profile import UserProfile
 
 
 LOGGER = logging.getLogger(__name__)
@@ -56,6 +58,7 @@ class AtlasApp:
 
             google = GoogleWorkspace(settings.google_credentials_path, settings.google_token_path)
         self.tools = ToolRegistry(google)
+        self.user_profile = UserProfile.load(settings.user_profile_path)
         self.model = None
         if settings.llm_enabled:
             self.model = LocalModelClient(
@@ -183,14 +186,43 @@ class AtlasApp:
         summary = wikipedia_summary(query, self.settings.language)
         self.say(summary or "I could not find that topic on Wikipedia.")
 
-    def _model_command(self, text: str) -> None:
+    def _adapt_model_answer(self, answer: str, domain: KnowledgeDomain) -> str:
+        if (
+            self.model is None
+            or not self.settings.llm_profile_rendering
+            or domain is not KnowledgeDomain.GENERAL
+            or "```" in answer
+        ):
+            return answer
+        try:
+            return self.model.adapt_response(
+                answer,
+                self.user_profile,
+                self.settings.llm_profile_model,
+            )
+        except Exception:
+            LOGGER.exception("The profile model could not adapt the response")
+            return answer
+
+    def _model_command(self, text: str, *, force_general: bool = False) -> None:
         if self.model is None:
             self.say("Sorry, I do not understand that command and the local model is disabled.")
             return
-        catalog = self.tools.catalog()
-        decision = self.model.decide(text, catalog)
+        domain = KnowledgeDomain.GENERAL if force_general else classify_domain(text)
+        model = {
+            KnowledgeDomain.GENERAL: self.settings.llm_model,
+            KnowledgeDomain.CODE: self.settings.llm_code_model,
+            KnowledgeDomain.MATH: self.settings.llm_math_model,
+        }[domain]
+        catalog = self.tools.catalog() if domain is KnowledgeDomain.GENERAL else []
+        decision = self.model.decide(
+            text,
+            catalog,
+            model=model,
+            profile=self.user_profile,
+        )
         if decision.kind == "answer":
-            self.say(decision.message)
+            self.say(self._adapt_model_answer(decision.message, domain))
             return
 
         tool = self.tools.get(decision.tool or "")
@@ -209,11 +241,18 @@ class AtlasApp:
         result = self.tools.execute(tool.name, arguments)
         self.console.append("Tool result:\n" + json.dumps(result, ensure_ascii=False, default=str, indent=2))
         try:
-            summary = self.model.summarize_tool_result(text, decision, result, catalog)
+            summary = self.model.summarize_tool_result(
+                text,
+                decision,
+                result,
+                catalog,
+                profile=self.user_profile,
+                model=self.settings.llm_model,
+            )
         except Exception:
             LOGGER.exception("The model could not summarize a successful tool result")
             summary = "The requested tool completed successfully. The result is shown on screen."
-        self.say(summary)
+        self.say(self._adapt_model_answer(summary, KnowledgeDomain.GENERAL))
 
     def handle(self, text: str) -> bool:
         command = parse_command(text)
@@ -226,7 +265,7 @@ class AtlasApp:
                 for word in ("google", "drive", "sheet", "spreadsheet", "contacts")
             )
             if google_hint and self.settings.google_enabled:
-                self._model_command(text)
+                self._model_command(text, force_general=True)
             elif command.intent is Intent.CALENDAR:
                 self._calendar_command()
             elif command.intent is Intent.EMAIL:

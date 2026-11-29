@@ -20,8 +20,15 @@ flowchart LR
     R --> T[Local Whisper transcription]
     T --> I[Intent parser]
     I --> O[Application orchestrator]
-    I -->|unknown or Google intent| L[Local Qwen planner]
+    I -->|unknown| D[Deterministic domain router]
+    D --> L[Qwen3 general]
+    D --> QC[Qwen2.5 Coder]
+    D --> QM[Qwen2.5 Math]
     L --> G[Validated tool registry]
+    L --> P[Qwen3 0.6B profile adapter]
+    P --> V
+    QC --> V
+    QM --> V
     G --> GW[Google Workspace APIs]
     O --> C[ICS calendar]
     O --> S[Web and Wikipedia]
@@ -42,7 +49,9 @@ flowchart LR
 | `atlas/calendar_store.py` | Read/query/write the local ICS calendar | Local file writes |
 | `atlas/services.py` | Wikipedia, web search, contacts, and SMTP | Network and contacts file |
 | `atlas/weather.py` | Weather API and rain-risk calculation | Network; pure risk function |
-| `atlas/llm.py` | Local model protocol and strict response parsing | Loopback HTTP |
+| `atlas/llm.py` | Local multi-model protocol, profile adaptation, and strict parsing | Loopback HTTP |
+| `atlas/model_routing.py` | Deterministic general/code/math selection | None |
+| `atlas/user_profile.py` | Validate bounded local response preferences | Reads one local JSON file |
 | `atlas/model_server.py` | Select and launch CPU/NVIDIA llama.cpp profile | Container engine |
 | `atlas/tooling.py` | Tool schemas, validation, and dispatch | Registered handlers |
 | `atlas/google_workspace.py` | OAuth and bounded Workspace operations | Google APIs and token file |
@@ -80,6 +89,8 @@ architectural step.
 - Credentials are runtime configuration and must never be stored in source files.
 - `config/google-token.json` is a local OAuth refresh token, written with
   owner-only permissions and excluded from version control.
+- `config/user-profile.json` contains bounded presentation and teaching
+  preferences. It is local, optional, and excluded from version control.
 
 ## Failure model
 
@@ -96,7 +107,8 @@ sending require explicit confirmation. Email recipients must resolve through the
 local contact mapping. External web pages are displayed as data and never
 executed by Atlas.
 
-The model endpoint is restricted to loopback by default. Model output is
+The model endpoint is restricted to loopback by default. Only one role is kept
+loaded by the adaptive llama.cpp router. Model output is
 untrusted and must pass the JSON protocol, tool allowlist, schema validation, and
 write confirmation before it can cause a side effect.
 

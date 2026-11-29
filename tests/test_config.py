@@ -17,6 +17,8 @@ class SettingsTests(unittest.TestCase):
             self.assertIsNone(settings.email_password)
             self.assertTrue(settings.llm_enabled)
             self.assertFalse(settings.google_enabled)
+            self.assertEqual(settings.llm_code_model, "atlas-code")
+            self.assertEqual(settings.user_profile_path, root / "config" / "user-profile.json")
             self.assertEqual(settings.system_prompt_path, root / "atlas" / "prompts" / "system.md")
 
     def test_invalid_recording_duration_is_rejected(self):

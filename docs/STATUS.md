@@ -1,6 +1,6 @@
 # Validation status
 
-This file records the evidence boundary for Atlas 0.3. Historical operation of
+This file records the evidence boundary for Atlas 0.4. Historical operation of
 the previous prototype does not qualify the refactored version.
 
 ## Implemented
@@ -17,6 +17,8 @@ the previous prototype does not qualify the refactored version.
 - Structured model decisions and an allowlisted Google tool registry.
 - Optional Drive search, Sheets read/update, Calendar list/create, and Contacts search.
 - CPU and NVIDIA llama.cpp container profiles with automatic hardware selection.
+- Strict local user-profile loading and deterministic general/code/math routing.
+- Optional Qwen3-0.6B presentation adaptation with code/math safeguards.
 
 ## Tested automatically
 
@@ -28,6 +30,7 @@ the previous prototype does not qualify the refactored version.
   unsupported-field rejection.
 - Tool mutation metadata, argument validation, and dispatch.
 - CPU/NVIDIA command construction, loopback publication, and automatic profile selection.
+- User-profile bounds and specialist-domain routing.
 
 ## Not yet integration-tested
 
@@ -37,8 +40,8 @@ the previous prototype does not qualify the refactored version.
 - Whisper model download, load time, accuracy, and hardware performance.
 - ICS behavior with a populated real-world calendar.
 - Live WeatherAPI, IPinfo, Wikipedia, Google search, and SMTP calls.
-- Qwen3-1.7B download, llama.cpp runtime, response quality, latency, and GPU
-  coexistence with Whisper.
+- Qwen model downloads, llama.cpp router runtime, specialist response quality,
+  profile preservation, switching latency, and GPU coexistence with Whisper.
 - Container image pulling, NVIDIA CDI, CPU throughput, and thermal behavior.
 - Google OAuth consent and all live Drive, Sheets, Calendar, and Contacts operations.
 - Long-running stability, resource use, privacy, accessibility, and packaging on

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 import os
+from pathlib import Path
 import shlex
 import shutil
 import subprocess
@@ -15,6 +16,7 @@ from typing import Sequence
 CPU_IMAGE = "ghcr.io/ggml-org/llama.cpp:server"
 NVIDIA_IMAGE = "ghcr.io/ggml-org/llama.cpp:server-cuda"
 DEFAULT_MODEL = "ggml-org/Qwen3-1.7B-GGUF:Q4_K_M"
+PRESET_DIR = Path(__file__).resolve().parent / "model_presets"
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +71,8 @@ def build_command(
     context_size: int = 8192,
     max_tokens: int = 512,
     threads: int | None = None,
+    suite: str = "adaptive",
+    preset_path: Path | None = None,
 ) -> list[str]:
     if not 1 <= port <= 65535:
         raise ValueError("Port must be between 1 and 65535")
@@ -78,6 +82,8 @@ def build_command(
         raise ValueError("Maximum output tokens must be at least 32")
     if engine not in {"podman", "docker"}:
         raise ValueError("Container engine must be podman or docker")
+    if suite not in {"adaptive", "single"}:
+        raise ValueError("Model suite must be adaptive or single")
 
     command = [
         engine,
@@ -88,22 +94,49 @@ def build_command(
         "--publish",
         f"127.0.0.1:{port}:8080",
         "--mount",
-        "type=volume,src=atlas-qwen-cache,dst=/root/.cache/huggingface",
+        "type=volume,src=atlas-qwen-cache,dst=/root/.cache/llama.cpp",
     ]
     if profile.name == "nvidia":
         command.extend(["--gpus=all"] if engine == "docker" else ["--device=nvidia.com/gpu=all"])
+    if suite == "adaptive":
+        preset = (preset_path or PRESET_DIR / f"adaptive-{profile.name}.ini").resolve()
+        if not preset.is_file():
+            raise RuntimeError(f"Model preset not found: {preset}")
+        command.extend(
+            [
+                "--mount",
+                f"type=bind,src={preset},dst=/config/models.ini,ro=true",
+            ]
+        )
+    command.append(profile.image)
+    if suite == "single":
+        command.extend(
+            [
+                "-hf",
+                model,
+                "--n-gpu-layers",
+                str(profile.gpu_layers),
+            ]
+        )
+    else:
+        command.extend(
+            [
+                "--models-preset",
+                "/config/models.ini",
+                "--models-max",
+                "1",
+                "--models-memory-margin",
+                "1024" if profile.name == "nvidia" else "0",
+                "--models-autoload",
+            ]
+        )
     command.extend(
         [
-            profile.image,
-            "-hf",
-            model,
             "--host",
             "0.0.0.0",
             "--port",
             "8080",
             "--jinja",
-            "--n-gpu-layers",
-            str(profile.gpu_layers),
             "--ctx-size",
             str(context_size),
             "--predict",
@@ -135,6 +168,12 @@ def parser() -> argparse.ArgumentParser:
     cli.add_argument("--engine", choices=("auto", "podman", "docker"), default=default_engine)
     cli.add_argument("--port", type=int, default=8080)
     cli.add_argument("--model", default=DEFAULT_MODEL)
+    cli.add_argument(
+        "--suite",
+        choices=("adaptive", "single"),
+        default="adaptive",
+        help="Adaptive routes general, code, math, and profile models; single runs one model",
+    )
     cli.add_argument("--context-size", type=int, default=8192)
     cli.add_argument("--max-tokens", type=int, default=512)
     cli.add_argument("--threads", type=int)
@@ -165,11 +204,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.context_size,
             args.max_tokens,
             args.threads,
+            args.suite,
         )
     except (RuntimeError, ValueError) as error:
         print(f"Cannot configure the model server: {error}", file=sys.stderr)
         return 2
-    print(f"Starting Qwen with the {profile.name} profile using {engine}.")
+    print(f"Starting the {args.suite} Qwen suite with the {profile.name} profile using {engine}.")
     if args.dry_run:
         print(shlex.join(command))
         return 0

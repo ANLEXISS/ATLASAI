@@ -33,10 +33,15 @@ class Settings:
     llm_enabled: bool
     llm_base_url: str
     llm_model: str
+    llm_code_model: str
+    llm_math_model: str
+    llm_profile_model: str
+    llm_profile_rendering: bool
     llm_timeout: float
     llm_max_tokens: int
     llm_allow_remote: bool
     system_prompt_path: Path
+    user_profile_path: Path
     google_enabled: bool
     google_credentials_path: Path
     google_token_path: Path
@@ -76,6 +81,12 @@ class Settings:
         if not prompt_path.is_absolute():
             prompt_path = project_root / prompt_path
 
+        user_profile_path = Path(
+            _env("ATLAS_USER_PROFILE", "config/user-profile.json") or "config/user-profile.json"
+        )
+        if not user_profile_path.is_absolute():
+            user_profile_path = project_root / user_profile_path
+
         google_credentials = Path(
             _env("ATLAS_GOOGLE_CREDENTIALS", "config/google-client-secret.json")
             or "config/google-client-secret.json"
@@ -112,12 +123,18 @@ class Settings:
             llm_enabled=_env("ATLAS_LLM_ENABLED", "true").casefold() in {"1", "true", "yes", "on"},
             llm_base_url=_env("ATLAS_LLM_BASE_URL", "http://127.0.0.1:8080/v1")
             or "http://127.0.0.1:8080/v1",
-            llm_model=_env("ATLAS_LLM_MODEL", "Qwen3-1.7B-Q4_K_M") or "Qwen3-1.7B-Q4_K_M",
+            llm_model=_env("ATLAS_LLM_MODEL", "atlas-general") or "atlas-general",
+            llm_code_model=_env("ATLAS_LLM_CODE_MODEL", "atlas-code") or "atlas-code",
+            llm_math_model=_env("ATLAS_LLM_MATH_MODEL", "atlas-math") or "atlas-math",
+            llm_profile_model=_env("ATLAS_LLM_PROFILE_MODEL", "atlas-profile") or "atlas-profile",
+            llm_profile_rendering=_env("ATLAS_LLM_PROFILE_RENDERING", "true").casefold()
+            in {"1", "true", "yes", "on"},
             llm_timeout=llm_timeout,
             llm_max_tokens=llm_max_tokens,
             llm_allow_remote=_env("ATLAS_LLM_ALLOW_REMOTE", "false").casefold()
             in {"1", "true", "yes", "on"},
             system_prompt_path=prompt_path,
+            user_profile_path=user_profile_path,
             google_enabled=_env("ATLAS_GOOGLE_ENABLED", "false").casefold()
             in {"1", "true", "yes", "on"},
             google_credentials_path=google_credentials,

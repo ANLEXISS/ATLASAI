@@ -1,0 +1,11 @@
+{
+  "display_name": "",
+  "preferred_language": "fr",
+  "response_style": "balanced",
+  "technical_level": "intermediate",
+  "math_level": "intermediate",
+  "programming_level": "intermediate",
+  "programming_languages": ["Python", "JavaScript"],
+  "interests": ["local AI", "automation"],
+  "custom_instructions": "Use concrete examples when they help."
+}
