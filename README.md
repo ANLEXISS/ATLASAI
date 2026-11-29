@@ -72,16 +72,6 @@ binds the API to loopback only, and keeps the downloaded model in a persistent
 container volume. The image and model are downloaded on the first real start;
 `--dry-run` downloads nothing. Check readiness with `atlas-model-server --check`.
 
-## Google Workspace
-
-The Google plugins available in Codex/ChatGPT and the OAuth client used by this
-local Python application are separate security domains. For HAL itself, create a
-Google Desktop OAuth client, enable Drive, Sheets, Calendar, and People APIs,
-place the downloaded secret at `config/google-client-secret.json`, and set
-`ATLAS_GOOGLE_ENABLED=true`. The first Google tool call opens the browser for
-consent and stores an owner-only token at `config/google-token.json`.
-
-See `docs/LOCAL_MODEL_AND_GOOGLE.md` before enabling either integration.
 
 ## Tests
 
