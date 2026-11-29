@@ -1,0 +1,131 @@
+2024-09-12 00:33:11,033 - conversation_logger - INFO - Assistant: Yes, how can I help you?
+2024-09-12 00:33:29,828 - conversation_logger - INFO - You said: show me the weather real quick show me the weather
+2024-09-12 00:33:30,620 - conversation_logger - INFO - Assistant: Current weather in Paris is Moderate rain with a temperature of 11.1°C. Rain risk: 15%
+2024-09-12 00:34:31,589 - conversation_logger - INFO - Assistant: Yes, how can I help you?
+2024-09-12 00:34:42,645 - conversation_logger - INFO - You said: send an email
+2024-09-12 00:34:43,104 - conversation_logger - INFO - Assistant: Sorry, I do not understand that command.
+2024-09-12 00:38:20,068 - conversation_logger - INFO - Assistant: Yes, how can I help you?
+2024-09-12 00:38:26,987 - conversation_logger - INFO - You said: mum
+2024-09-12 00:38:27,425 - conversation_logger - INFO - Assistant: Sorry, I do not understand that command.
+2024-09-12 00:38:37,716 - conversation_logger - INFO - Assistant: Yes, how can I help you?
+2024-09-12 00:38:43,194 - conversation_logger - INFO - Assistant: I could not understand what you said.
+2024-09-12 00:38:47,299 - conversation_logger - INFO - Assistant: Yes, how can I help you?
+2024-09-12 00:38:53,962 - conversation_logger - INFO - You said: mum
+2024-09-12 00:38:54,416 - conversation_logger - INFO - Assistant: Sorry, I do not understand that command.
+2024-09-12 00:39:02,431 - conversation_logger - INFO - Assistant: Yes, how can I help you?
+2024-09-12 00:39:15,762 - conversation_logger - INFO - You said: dad dad
+2024-09-12 00:39:16,197 - conversation_logger - INFO - Assistant: Sorry, I do not understand that command.
+2024-09-12 00:49:05,297 - conversation_logger - INFO - Assistant: Yes, how can I help you?
+2024-09-12 00:49:12,864 - conversation_logger - INFO - You said: send an email
+2024-09-12 00:49:13,298 - conversation_logger - INFO - Assistant: À qui souhaitez-vous envoyer un e-mail ?
+2024-09-12 00:49:20,553 - conversation_logger - INFO - You said: mum
+2024-09-12 00:49:20,981 - conversation_logger - INFO - Assistant: Quel est le sujet de l'e-mail ?
+2024-09-12 00:49:33,418 - conversation_logger - INFO - You said: nothing
+2024-09-12 00:49:33,875 - conversation_logger - INFO - Assistant: Quel est le contenu de l'e-mail ?
+2024-09-12 00:49:48,592 - conversation_logger - INFO - You said: hello Mum comma how are you
+2024-09-12 00:54:51,335 - conversation_logger - INFO - Assistant: Yes, how can I help you?
+2024-09-12 00:55:00,169 - conversation_logger - INFO - You : could you send an email please
+2024-09-12 00:55:00,604 - conversation_logger - INFO - Assistant: À qui souhaitez-vous envoyer un e-mail ?
+2024-09-12 00:55:07,727 - conversation_logger - INFO - You : mum
+2024-09-12 00:55:08,187 - conversation_logger - INFO - Assistant: Quel est le sujet de l'e-mail ?
+2024-09-12 00:55:19,657 - conversation_logger - INFO - You : test
+2024-09-12 00:55:20,117 - conversation_logger - INFO - Assistant: Quel est le contenu de l'e-mail ?
+2024-09-12 00:55:32,896 - conversation_logger - INFO - You : hello Mum I'm fine today how are you
+2024-09-12 00:55:33,888 - __main__ - ERROR - Error while sendind email : (534, b'5.7.9 Application-specific password required. For more information, go to\n5.7.9  https://support.google.com/mail/?p=InvalidSecondFactor ffacd0b85a97d-3789567609esm12633967f8f.59 - gsmtp')
+2024-09-12 00:55:33,888 - conversation_logger - INFO - Assistant: Email could not be sent
+2024-09-12 01:08:39,086 - conversation_logger - INFO - Assistant: Yes, how can I help you?
+2024-09-12 01:08:47,778 - conversation_logger - INFO - You : could you send an email quickly
+2024-09-12 01:08:48,218 - conversation_logger - INFO - Assistant: To whom do you want to send this email ?
+2024-09-12 01:08:56,255 - conversation_logger - INFO - You : mum
+2024-09-12 01:08:56,688 - conversation_logger - INFO - Assistant: What is the subject of the email ?
+2024-09-12 01:09:04,075 - conversation_logger - INFO - Assistant: I could not understand what you said.
+2024-09-12 01:09:06,778 - conversation_logger - INFO - Assistant: What is the body of the email ?
+2024-09-12 01:09:14,696 - conversation_logger - INFO - You : hello world
+2024-09-12 01:09:15,596 - __main__ - ERROR - Error while sending email: (534, b'5.7.9 Application-specific password required. For more information, go to\n5.7.9  https://support.google.com/mail/?p=InvalidSecondFactor ffacd0b85a97d-378956494bdsm12729256f8f.21 - gsmtp')
+2024-09-12 01:09:15,596 - conversation_logger - INFO - Assistant: Email could not be sent.
+2024-09-12 01:12:11,053 - conversation_logger - INFO - Assistant: I don't have any contact named ekratz71@gmail.com.
+2024-09-12 01:12:22,972 - __main__ - ERROR - Error while sending email: (534, b'5.7.9 Application-specific password required. For more information, go to\n5.7.9  https://support.google.com/mail/?p=InvalidSecondFactor ffacd0b85a97d-3789564a067sm12664439f8f.13 - gsmtp')
+2024-09-12 01:12:22,973 - conversation_logger - INFO - Assistant: Email could not be sent.
+2024-09-12 01:16:30,523 - conversation_logger - INFO - Assistant: Email sent successfully.
+2024-09-12 01:23:05,365 - conversation_logger - INFO - Assistant: Dites la passe-phrase pour activer l'assistant.
+2024-09-12 01:33:30,512 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 01:34:13,492 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 01:38:41,918 - conversation_logger - INFO - Assistant: Please say the passphrase to activate the assistant.
+2024-09-12 01:41:10,850 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 01:41:26,823 - conversation_logger - INFO - Assistant: Please say the passphrase to activate the assistant.
+2024-09-12 01:43:38,223 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 01:43:46,639 - conversation_logger - INFO - Assistant: Please say the passphrase to activate the assistant.
+2024-09-12 01:47:19,968 - conversation_logger - INFO - Assistant: Please say the passphrase to activate the assistant.
+2024-09-12 01:47:30,632 - conversation_logger - INFO - Assistant: Please say the passphrase to activate the assistant.
+2024-09-12 01:49:29,088 - conversation_logger - INFO - Assistant: Please say the passphrase to activate the assistant.
+2024-09-12 01:49:33,550 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 01:50:14,672 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 01:56:57,857 - conversation_logger - INFO - Assistant: Please say the passphrase to activate the assistant.
+2024-09-12 01:57:02,339 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 01:57:16,176 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 01:57:33,254 - conversation_logger - INFO - Assistant: Please say the passphrase to activate the assistant.
+2024-09-12 01:57:51,724 - conversation_logger - INFO - Assistant: Please say the passphrase to activate the assistant.
+2024-09-12 01:58:11,276 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 01:59:06,478 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 01:59:14,910 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 01:59:56,090 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:00:05,578 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 02:01:33,614 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:01:40,645 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 02:03:45,793 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:04:05,790 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:04:20,198 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 02:05:37,518 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:05:43,794 - root - ERROR - Could not understand the audio 
+2024-09-12 02:05:46,450 - root - ERROR - Could not understand the audio 
+2024-09-12 02:06:07,945 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:06:13,350 - root - ERROR - Could not understand the audio 
+2024-09-12 02:06:15,173 - root - ERROR - Could not understand the audio 
+2024-09-12 02:06:42,986 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:06:50,535 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 02:07:09,290 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:07:15,628 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 02:08:09,026 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:08:17,722 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 02:08:34,784 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 02:08:47,397 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 02:08:55,791 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-12 02:09:07,594 - conversation_logger - INFO - You: send an email
+2024-09-12 02:12:47,065 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 16:30:52,122 - conversation_logger - INFO - Assistant: Please communicate the passphrase to activate the assistant.
+2024-09-12 16:31:10,737 - root - ERROR - Could not understand the audio 
+2024-09-12 16:31:54,136 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 16:32:01,124 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-12 16:32:08,842 - conversation_logger - INFO - You: send an email
+2024-09-12 16:32:09,340 - conversation_logger - INFO - Assistant: Sorry, I do not understand that command.
+2024-09-12 16:32:22,692 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-12 16:32:39,443 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-13 02:05:10,560 - conversation_logger - INFO - Assistant: Assistant is now active. How can I help you?
+2024-09-13 02:08:38,216 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-13 02:08:46,394 - conversation_logger - INFO - You: weather please
+2024-09-13 02:15:41,292 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-13 02:15:51,410 - conversation_logger - INFO - You: show me the weather please
+2024-09-13 02:15:52,071 - conversation_logger - INFO - Assistant: Current weather in Paris is Clear with a temperature of 9.2°C. Rain risk: 10%
+2024-09-13 02:16:28,482 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-13 02:17:19,036 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-13 02:17:28,411 - conversation_logger - INFO - You: make a make a quick search please
+2024-09-13 02:17:28,844 - conversation_logger - INFO - Assistant: What would you like me to search?
+2024-09-13 02:18:23,922 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-13 02:18:45,344 - conversation_logger - INFO - You: make a quick search please
+2024-09-13 02:18:45,868 - conversation_logger - INFO - Assistant: What would you like me to search?
+2024-09-13 02:18:51,867 - conversation_logger - INFO - Assistant: I could not understand what you said.
+2024-09-13 02:19:06,306 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-13 02:19:41,757 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-13 02:20:34,034 - conversation_logger - INFO - You: can you make a quick search please can you make a quick search please
+2024-09-13 02:20:35,272 - conversation_logger - INFO - Assistant: What would you like me to search?
+2024-09-13 02:20:45,300 - conversation_logger - INFO - You: Mark Ruffalo
+2024-09-13 02:20:46,606 - root - ERROR - Error extracting info from https://www.imdb.com/name/nm0749263/: 403 Client Error: Forbidden for url: https://www.imdb.com/name/nm0749263/
+2024-09-13 02:20:47,684 - conversation_logger - INFO - Assistant: Here are the top results.
+2024-09-13 02:20:49,643 - conversation_logger - INFO - Assistant: Would you like to hear more about the first result or open a link?
+2024-09-13 02:21:01,335 - conversation_logger - INFO - You Atlas
+2024-09-13 02:21:15,711 - conversation_logger - INFO - You Atlas
+2024-09-13 02:23:37,442 - conversation_logger - INFO - You Atlas
+2024-09-13 02:23:53,472 - conversation_logger - INFO - Assistant: How can I assist you?
+2024-09-13 02:24:07,144 - conversation_logger - INFO - You: could you check the weather please
+2024-09-13 02:24:08,384 - conversation_logger - INFO - Assistant: Current weather in Paris is Partly cloudy with a temperature of 8.2°C. Rain risk: 10%
+2024-09-13 02:24:15,779 - conversation_logger - INFO - You Atlas
