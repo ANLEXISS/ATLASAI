@@ -1,7 +1,16 @@
-# Atlas local assistant
+# Atlas
 
-Atlas is a wake-word-driven desktop assistant. Speech recognition runs locally
-through Whisper; weather, Wikipedia, web search, and email use external services.
+**A private, local-first AI assistant with voice, terminal and React interfaces.**
+
+Atlas combines local Whisper speech recognition, adaptive Qwen specialists,
+persistent conversation memory and explicitly confirmed tools. Weather,
+Wikipedia, web search, email and optional Google Workspace features use external
+services only when configured.
+
+> **Status:** development prototype, locally smoke-tested on Linux. It is not a
+> production-ready personal agent and does not perform background tool writes.
+
+**[Architecture](docs/ARCHITECTURE.md) · [Status](docs/STATUS.md) · [Security](docs/SECURITY.md) · [Operations](docs/OPERATIONS.md)**
 
 ## Current status
 
@@ -228,3 +237,9 @@ review. A limited live run is deterministically balanced across general, code,
 and mathematics prompts rather than taking only the first corpus entries.
 
 Architecture, operations, security, and validation notes live in `docs/`.
+
+## License
+
+Original Atlas code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use, compensated professional use, and use intended to provide a commercial advantage require a separate license from the copyright holder.
+
+Third-party libraries, models, model runtimes and bundled assets remain subject to their own licenses and terms. Review those terms before redistributing a complete installation.
