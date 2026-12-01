@@ -240,6 +240,6 @@ Architecture, operations, security, and validation notes live in `docs/`.
 
 ## License
 
-Original Atlas code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use, compensated professional use, and use intended to provide a commercial advantage require a separate license from the copyright holder.
+Original Atlas code is available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Commercial use, including paid products or services built on the software, requires a separate license from the copyright holder.
 
 Third-party libraries, models, model runtimes and bundled assets remain subject to their own licenses and terms. Review those terms before redistributing a complete installation.
