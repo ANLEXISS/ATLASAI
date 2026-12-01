@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from enum import Enum, auto
-import re
 
 
 class Intent(Enum):
@@ -20,6 +20,8 @@ class Intent(Enum):
     STATUS = auto()
     IDENTITY = auto()
     CAPABILITIES = auto()
+    CLEAR_MEMORY = auto()
+    STOP_SPEAKING = auto()
     SHUTDOWN = auto()
     NOTHING = auto()
     UNKNOWN = auto()
@@ -66,6 +68,18 @@ def parse_command(text: str | None) -> ParsedCommand:
         return ParsedCommand(Intent.UNKNOWN)
     if any(phrase in command for phrase in ("shut down", "shutdown", "goodbye", "quit")):
         return ParsedCommand(Intent.SHUTDOWN)
+    if any(
+        phrase in command
+        for phrase in (
+            "forget this conversation",
+            "clear memory",
+            "oublie cette conversation",
+            "efface la mémoire",
+        )
+    ):
+        return ParsedCommand(Intent.CLEAR_MEMORY)
+    if any(phrase in command for phrase in ("stop speaking", "stop talking", "tais toi", "arrête de parler")):
+        return ParsedCommand(Intent.STOP_SPEAKING)
     if "calendar" in command or "agenda" in command:
         return ParsedCommand(Intent.CALENDAR)
     if "email" in command or "e mail" in command or "send mail" in command:

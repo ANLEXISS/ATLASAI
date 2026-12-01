@@ -3,10 +3,29 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from atlas.llm import LocalModelClient, ModelProtocolError, parse_decision
+from atlas.llm import LocalModelClient, ModelProtocolError, answer_needs_repair, parse_decision
 
 
 class ModelDecisionTests(unittest.TestCase):
+    def test_obvious_placeholder_and_missing_code_are_repaired(self):
+        self.assertTrue(answer_needs_repair("Quel est ton but ?", "short answer"))
+        self.assertTrue(
+            answer_needs_repair(
+                "Écris une méthode récursive",
+                "Voici un exemple de méthode récursive en Python:",
+                "code",
+            )
+        )
+        self.assertFalse(answer_needs_repair("Réponds seulement oui", "Oui"))
+        self.assertTrue(answer_needs_repair("Quel est ton but ?", "Je suis là pour aider.", "general"))
+        self.assertTrue(
+            answer_needs_repair(
+                "Cite ses œuvres principales",
+                "Ses œuvres sont Crime et Châtiment (ou",
+                "general",
+            )
+        )
+
     def test_answer_json(self):
         decision = parse_decision('{"kind":"answer","message":"Bonjour"}', set())
         self.assertEqual(decision.kind, "answer")

@@ -1,0 +1,60 @@
+{"id":"general-01","prompt":"Explique-moi la photosynthèse simplement.","expected_domain":"general"}
+{"id":"general-02","prompt":"Quelle est la capitale du Japon ?","expected_domain":"general"}
+{"id":"general-03","prompt":"Résume les causes de la Révolution française.","expected_domain":"general"}
+{"id":"general-04","prompt":"Comment mieux organiser ma semaine ?","expected_domain":"general"}
+{"id":"general-05","prompt":"Donne-moi une recette de soupe aux légumes.","expected_domain":"general"}
+{"id":"general-06","prompt":"Pourquoi le ciel est-il bleu ?","expected_domain":"general"}
+{"id":"general-07","prompt":"Traduis bonjour en italien.","expected_domain":"general"}
+{"id":"general-08","prompt":"Quel est le programme TV ce soir ?","expected_domain":"general"}
+{"id":"general-09","prompt":"Quelle est la fonction du foie ?","expected_domain":"general"}
+{"id":"general-10","prompt":"Explique le rôle d'un compilateur dans l'histoire de l'informatique.","expected_domain":"code"}
+{"id":"general-11","prompt":"Aide-moi à préparer un entretien d'embauche.","expected_domain":"general"}
+{"id":"general-12","prompt":"Quels sont les avantages du vélo ?","expected_domain":"general"}
+{"id":"general-13","prompt":"Raconte une courte histoire de science-fiction.","expected_domain":"general"}
+{"id":"general-14","prompt":"Comment fonctionne une pompe à chaleur ?","expected_domain":"general"}
+{"id":"general-15","prompt":"/general Explique ce qu'est une matrice dans une organisation.","expected_domain":"general"}
+{"id":"code-01","prompt":"Écris une fonction Python qui trie une liste.","expected_domain":"code"}
+{"id":"code-02","prompt":"Corrige ce bug JavaScript dans une promesse async.","expected_domain":"code"}
+{"id":"code-03","prompt":"Explique une jointure SQL avec un exemple.","expected_domain":"code"}
+{"id":"code-04","prompt":"Comment construire une image Docker minimale ?","expected_domain":"code"}
+{"id":"code-05","prompt":"Écris un script Bash qui renomme des fichiers.","expected_domain":"code"}
+{"id":"code-06","prompt":"Pourquoi Git refuse-t-il mon rebase ?","expected_domain":"code"}
+{"id":"code-07","prompt":"Crée une API REST en Python.","expected_domain":"code"}
+{"id":"code-08","prompt":"Refactor ce composant TypeScript.","expected_domain":"code"}
+{"id":"code-09","prompt":"Écris une fonction Rust qui parse du JSON.","expected_domain":"code"}
+{"id":"code-10","prompt":"Quelle structure HTML utiliser pour une navigation ?","expected_domain":"code"}
+{"id":"code-11","prompt":"Comment centrer un élément en CSS ?","expected_domain":"code"}
+{"id":"code-12","prompt":"Debug ce programme Java qui boucle sans fin.","expected_domain":"code"}
+{"id":"code-13","prompt":"Écris un algorithme de recherche binaire.","expected_domain":"code"}
+{"id":"code-14","prompt":"Sécurise cette requête SQL contre l'injection.","expected_domain":"code"}
+{"id":"code-15","prompt":"Explique les permissions de fichiers sous Linux.","expected_domain":"code"}
+{"id":"code-16","prompt":"/code Fais une fonction qui calcule la moyenne.","expected_domain":"code"}
+{"id":"code-17","prompt":"Programme un calcul de matrice en Python.","expected_domain":"code"}
+{"id":"code-18","prompt":"Crée un test unitaire pour cette API.","expected_domain":"code"}
+{"id":"code-19","prompt":"Pourquoi mon compiler C échoue sur ce pointeur ?","expected_domain":"code"}
+{"id":"code-20","prompt":"Écris un programme qui résout une équation quadratique.","expected_domain":"code"}
+{"id":"math-01","prompt":"Résous l'équation 2x + 3 = 11.","expected_domain":"math"}
+{"id":"math-02","prompt":"Calcule la dérivée de x au carré.","expected_domain":"math"}
+{"id":"math-03","prompt":"Explique le théorème de Pythagore.","expected_domain":"math"}
+{"id":"math-04","prompt":"Quelle est l'intégrale de 2x ?","expected_domain":"math"}
+{"id":"math-05","prompt":"Multiplie cette matrice par elle-même.","expected_domain":"math"}
+{"id":"math-06","prompt":"Explique la probabilité conditionnelle.","expected_domain":"math"}
+{"id":"math-07","prompt":"Calcule 17 * 23.","expected_domain":"math"}
+{"id":"math-08","prompt":"Trouve l'aire d'un cercle de rayon 4.","expected_domain":"math"}
+{"id":"math-09","prompt":"Explique une suite géométrique.","expected_domain":"math"}
+{"id":"math-10","prompt":"Calcule la moyenne et l'écart type de ces valeurs.","expected_domain":"math"}
+{"id":"math-11","prompt":"Résous ce système d'équations linéaires.","expected_domain":"math"}
+{"id":"math-12","prompt":"Que signifie ∑ dans cette formule ?","expected_domain":"math"}
+{"id":"math-13","prompt":"Simplifie √16 + 5.","expected_domain":"math"}
+{"id":"math-14","prompt":"Démontre ce théorème par récurrence.","expected_domain":"math"}
+{"id":"math-15","prompt":"/math Explique la fonction exponentielle.","expected_domain":"math"}
+{"id":"math-16","prompt":"Quelle est la probabilité d'obtenir deux six ?","expected_domain":"math"}
+{"id":"math-17","prompt":"Fais une analyse statistique de ces nombres.","expected_domain":"math"}
+{"id":"math-18","prompt":"Résous cette inéquation du second degré.","expected_domain":"math"}
+{"id":"math-19","prompt":"Calcule le déterminant de cette matrice.","expected_domain":"math"}
+{"id":"math-20","prompt":"Explique la géométrie euclidienne.","expected_domain":"math"}
+{"id":"explicit-01","prompt":"/general Parle-moi de Python, le serpent.","expected_domain":"general"}
+{"id":"explicit-02","prompt":"/code Calcule 2 + 2 dans une fonction.","expected_domain":"code"}
+{"id":"explicit-03","prompt":"/math Que signifie le mot code dans cet énoncé ?","expected_domain":"math"}
+{"id":"explicit-04","prompt":"/général Quelle est la fonction d'un maire ?","expected_domain":"general"}
+{"id":"explicit-05","prompt":"/maths Résous 5^2 = x.","expected_domain":"math"}

@@ -3,10 +3,8 @@
 from __future__ import annotations
 
 from datetime import datetime
-import json
 from pathlib import Path
 from typing import Any
-
 
 SCOPES = (
     "https://www.googleapis.com/auth/drive.metadata.readonly",
@@ -115,8 +113,7 @@ class GoogleWorkspace:
         )
         fields = ("id", "summary", "description", "location", "start", "end", "htmlLink")
         return [
-            {field: event[field] for field in fields if field in event}
-            for event in response.get("items", [])
+            {field: event[field] for field in fields if field in event} for event in response.get("items", [])
         ]
 
     def calendar_create(

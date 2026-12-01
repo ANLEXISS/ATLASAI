@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,9 +48,10 @@ class ToolSpec:
                 raise ValueError(f"Invalid {key} argument for {self.name}")
             if isinstance(value, str) and len(value) > 2_000:
                 raise ValueError(f"The {key} argument is too long for {self.name}")
-            if expected == "integer":
-                if value < schema.get("minimum", value) or value > schema.get("maximum", value):
-                    raise ValueError(f"The {key} argument is outside the allowed range")
+            if expected == "integer" and (
+                value < schema.get("minimum", value) or value > schema.get("maximum", value)
+            ):
+                raise ValueError(f"The {key} argument is outside the allowed range")
             if expected == "array":
                 if len(value) > 100 or any(not isinstance(row, list) or len(row) > 50 for row in value):
                     raise ValueError(f"The {key} array is too large or not rectangular data")
@@ -64,13 +66,30 @@ class ToolSpec:
 
 
 class ToolRegistry:
-    def __init__(self, google_workspace=None):
+    def __init__(self, google_workspace=None, *, wikipedia_enabled: bool = True):
         self._tools: dict[str, ToolSpec] = {}
+        if wikipedia_enabled:
+            self._register_wikipedia()
         if google_workspace is not None:
             self._register_google(google_workspace)
 
     def _add(self, spec: ToolSpec) -> None:
         self._tools[spec.name] = spec
+
+    def _register_wikipedia(self) -> None:
+        from .services import wikipedia_summary
+
+        self._add(
+            ToolSpec(
+                "wikipedia_lookup",
+                "Verify factual information about a named person, work, place, event, "
+                "or concept using Wikipedia. Read only and external.",
+                {"query": {"type": "string"}, "language": {"type": "string"}},
+                ("query",),
+                False,
+                wikipedia_summary,
+            )
+        )
 
     def _register_google(self, google) -> None:
         string = {"type": "string"}

@@ -68,6 +68,13 @@ runtime container after exit. The adaptive suite downloads each GGUF on first
 use and subsequently reuses the cache. It loads at most one role at a time. Use
 `--suite single` for the previous one-model runtime.
 
+On Podman, the launcher disables SELinux label separation for this disposable
+container. This is required on Bazzite both for NVIDIA CDI device/library access
+and for sharing one model cache between the CPU and NVIDIA profiles. The HTTP
+port remains bound to loopback only; do not edit the launcher to expose it on a
+LAN or untrusted network without adding authentication and a separate security
+review.
+
 Inspect the exact command without downloading or starting anything:
 
 ```bash
@@ -81,8 +88,23 @@ Check a running server:
 atlas-model-server --check
 ```
 
+Prepare and inspect the adaptive suite from a second terminal while the router
+is running:
+
+```bash
+atlas-model-server --prepare
+atlas-model-server --status
+```
+
+`--prepare` asks the router to download all three model sources into its
+persistent cache, monitors their status, and performs one short completion with
+each alias. `--warmup` skips the explicit download phase and only validates that
+all aliases can load. Interrupted downloads remain resumable in the cache.
+
 ## Qualification boundary
 
-The command builder and hardware selection are unit-tested. Container image
-pulling, NVIDIA CDI, model download, tokens per second, peak VRAM/RAM, thermal
-behavior, and simultaneous Whisper inference still require live validation.
+Both images, shared cache persistence, NVIDIA CDI, all default-role warmups, and short
+balanced live samples were validated on the current workstation on 2026-11-30.
+See `STATUS.md` for observed latencies and exact limits. Sustained throughput,
+peak memory, thermals, simultaneous Whisper inference, and other machines still
+require live validation.

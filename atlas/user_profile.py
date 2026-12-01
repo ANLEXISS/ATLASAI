@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
 import json
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
-
 
 LEVELS = {"beginner", "intermediate", "advanced"}
 RESPONSE_STYLES = {"concise", "balanced", "detailed"}
@@ -56,7 +55,7 @@ class UserProfile:
     custom_instructions: str = ""
 
     @classmethod
-    def from_mapping(cls, value: dict[str, Any]) -> "UserProfile":
+    def from_mapping(cls, value: dict[str, Any]) -> UserProfile:
         if not isinstance(value, dict):
             raise ValueError("The user profile must be a JSON object")
         unknown = set(value) - ALLOWED_FIELDS
@@ -94,7 +93,7 @@ class UserProfile:
         return profile
 
     @classmethod
-    def load(cls, path: Path) -> "UserProfile":
+    def load(cls, path: Path) -> UserProfile:
         if not path.exists():
             return cls()
         try:

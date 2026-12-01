@@ -29,6 +29,7 @@ class ToolRegistryTests(unittest.TestCase):
 
     def test_catalog_marks_writes(self):
         entries = {item["name"]: item for item in self.registry.catalog()}
+        self.assertFalse(entries["wikipedia_lookup"]["mutating"])
         self.assertFalse(entries["google_drive_search"]["mutating"])
         self.assertTrue(entries["google_sheets_update"]["mutating"])
 

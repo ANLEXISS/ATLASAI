@@ -2,9 +2,9 @@
 
 ## Decision
 
-Atlas uses a Qwen3-1.7B general model, Qwen2.5 Coder and Math 1.5B specialists,
-and a Qwen3-0.6B profile adapter through a local OpenAI-compatible
-`llama-server`. It does
+Atlas uses a Qwen2.5-Instruct 3B general and mathematics model, a Qwen2.5 Coder
+1.5B programming specialist, and a Qwen3-0.6B profile adapter through a local
+OpenAI-compatible `llama-server`. It does
 not load Transformers directly into the voice-assistant process. Keeping model
 inference in a separate process provides crash isolation, makes GPU allocation
 observable, and permits a quantized GGUF model without adding another large
@@ -21,7 +21,7 @@ unqualified until the live evaluation is run.
 Official references:
 
 - [Qwen3 repository and local deployment guidance](https://github.com/QwenLM/Qwen3)
-- [Qwen3-1.7B model card](https://huggingface.co/Qwen/Qwen3-1.7B)
+- [Qwen2.5-3B-Instruct GGUF model card](https://huggingface.co/Qwen/Qwen2.5-3B-Instruct-GGUF)
 - [llama.cpp guidance from Qwen](https://github.com/QwenLM/Qwen3/blob/main/docs/source/run_locally/llama.cpp.md)
 
 ## Model boundary

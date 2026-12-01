@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import json
+import smtplib
 from dataclasses import dataclass
 from email.mime.text import MIMEText
-import json
 from pathlib import Path
-import smtplib
 from typing import Any
 
 
@@ -17,15 +17,47 @@ class SearchResult:
     snippet: str
 
 
-def wikipedia_summary(query: str, language: str = "en") -> str | None:
-    import wikipediaapi
+def wikipedia_summary(query: str, language: str = "en") -> dict[str, str] | None:
+    """Return a grounded introduction through MediaWiki's public JSON API."""
+    import requests
 
-    wiki = wikipediaapi.Wikipedia(
-        user_agent="AtlasAssistant/0.2 (local desktop assistant)",
-        language=language,
-    )
-    page = wiki.page(query)
-    return page.summary[:500] if page.exists() else None
+    language = language.casefold().strip()
+    if language not in {"de", "en", "es", "fr", "it", "pt"}:
+        language = "en"
+    try:
+        response = requests.get(
+            f"https://{language}.wikipedia.org/w/api.php",
+            params={
+                "action": "query",
+                "generator": "search",
+                "gsrsearch": query,
+                "gsrlimit": 1,
+                "prop": "extracts|info",
+                "exintro": 1,
+                "explaintext": 1,
+                "inprop": "url",
+                "format": "json",
+                "formatversion": 2,
+            },
+            headers={"User-Agent": "AtlasAssistant/0.6 (local desktop assistant)"},
+            timeout=8,
+        )
+        response.raise_for_status()
+        pages = response.json().get("query", {}).get("pages", [])
+    except (requests.RequestException, TypeError, ValueError):
+        return None
+    if not pages:
+        return None
+    page = pages[0]
+    extract = str(page.get("extract") or "").strip()
+    if not extract:
+        return None
+    return {
+        "title": str(page.get("title") or query),
+        "summary": extract[:4_000],
+        "url": str(page.get("fullurl") or ""),
+        "language": language,
+    }
 
 
 def web_search(query: str, limit: int = 5, timeout: float = 8.0) -> list[SearchResult]:

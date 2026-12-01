@@ -2,55 +2,114 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta
+import argparse
 import json
 import logging
-from pathlib import Path
+import re
 import sys
+import time
 import webbrowser
+from datetime import date, datetime, timedelta
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
 
 from .calendar_store import CalendarStore
 from .config import Settings
+from .fidelity import verify_rewrite
 from .intents import Intent, is_explicit_confirmation, parse_command
 from .llm import LocalModelClient
-from .model_routing import KnowledgeDomain, classify_domain
-from .runtime import DesktopConsole, SpeechRuntime, WakeWordDetector
+from .model_routing import KnowledgeDomain, route_query
+from .runtime import DesktopConsole, SpeechRuntime, TerminalConsole, WakeWordDetector
 from .services import EmailService, web_search, wikipedia_summary
+from .session_memory import SessionMemory
 from .tooling import ToolRegistry
-from .weather import WeatherService
 from .user_profile import UserProfile
-
+from .weather import WeatherService
 
 LOGGER = logging.getLogger(__name__)
 CONVERSATION = logging.getLogger("atlas.conversation")
 
 
-def configure_logging(log_dir: Path) -> None:
+class RedactionFilter(logging.Filter):
+    PATTERNS = (
+        (re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}"), "[email-redacted]"),
+        (re.compile(r"(?i)(bearer|token|password|api[_ -]?key)\s*[:=]?\s*[^\s,;]+"), r"\1 [redacted]"),
+    )
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        message = record.getMessage()
+        for pattern, replacement in self.PATTERNS:
+            message = pattern.sub(replacement, message)
+        record.msg, record.args = message, ()
+        return True
+
+
+def _purge_old_rotated_logs(log_dir: Path, retention_days: int) -> None:
+    cutoff = time.time() - retention_days * 86400
+    for path in log_dir.glob("*.log.*"):
+        try:
+            if path.stat().st_mtime < cutoff:
+                path.unlink()
+        except OSError:
+            LOGGER.warning("Could not inspect or remove old log %s", path)
+
+
+def configure_logging(
+    log_dir: Path,
+    *,
+    conversation_enabled: bool = False,
+    max_bytes: int = 2_000_000,
+    retention_days: int = 14,
+) -> None:
     log_dir.mkdir(parents=True, exist_ok=True)
+    _purge_old_rotated_logs(log_dir, retention_days)
+    redaction = RedactionFilter()
+    app_handler = RotatingFileHandler(
+        log_dir / "app.log",
+        maxBytes=max_bytes,
+        backupCount=5,
+        encoding="utf-8",
+    )
+    app_handler.addFilter(redaction)
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-        handlers=[logging.FileHandler(log_dir / "app.log", encoding="utf-8")],
+        handlers=[app_handler],
         force=True,
     )
-    handler = logging.FileHandler(log_dir / "conversations.log", encoding="utf-8")
-    handler.setFormatter(logging.Formatter("%(asctime)s - %(message)s"))
     CONVERSATION.handlers.clear()
-    CONVERSATION.addHandler(handler)
+    if conversation_enabled:
+        handler = RotatingFileHandler(
+            log_dir / "conversations.log",
+            maxBytes=max_bytes,
+            backupCount=3,
+            encoding="utf-8",
+        )
+        handler.setFormatter(logging.Formatter("%(asctime)s - %(message)s"))
+        handler.addFilter(redaction)
+        CONVERSATION.addHandler(handler)
+    else:
+        CONVERSATION.addHandler(logging.NullHandler())
     CONVERSATION.setLevel(logging.INFO)
     CONVERSATION.propagate = False
 
 
 class AtlasApp:
-    def __init__(self, settings: Settings):
+    def __init__(self, settings: Settings, *, text_mode: bool = False):
         self.settings = settings
-        self.console = DesktopConsole()
+        self.text_mode = text_mode
+        self.console = TerminalConsole() if text_mode else DesktopConsole()
         self.speech = SpeechRuntime(
             settings.whisper_model,
             settings.language,
             settings.recording_seconds,
             settings.wav_dir,
+            vad_enabled=settings.vad_enabled,
+            vad_silence_seconds=settings.vad_silence_seconds,
+            vad_threshold=settings.vad_threshold,
+            tts_enabled=settings.tts_enabled and not text_mode,
         )
+        self.console.set_stop_callback(self.speech.stop_speaking)
         self.calendar = CalendarStore(settings.calendar_path)
         google = None
         if settings.google_enabled:
@@ -59,6 +118,11 @@ class AtlasApp:
             google = GoogleWorkspace(settings.google_credentials_path, settings.google_token_path)
         self.tools = ToolRegistry(google)
         self.user_profile = UserProfile.load(settings.user_profile_path)
+        self.memory = SessionMemory(
+            settings.memory_turns,
+            settings.memory_ttl_seconds,
+            settings.memory_max_characters,
+        )
         self.model = None
         if settings.llm_enabled:
             self.model = LocalModelClient(
@@ -73,7 +137,7 @@ class AtlasApp:
     def say(self, text: str) -> None:
         CONVERSATION.info("Assistant: %s", text)
         self.console.append(f"Assistant: {text}")
-        self.speech.speak(text)
+        self.speech.speak(text, on_poll=self.console.pump)
 
     def listen(self) -> str | None:
         text = self.speech.listen()
@@ -195,11 +259,16 @@ class AtlasApp:
         ):
             return answer
         try:
-            return self.model.adapt_response(
+            adapted = self.model.adapt_response(
                 answer,
                 self.user_profile,
                 self.settings.llm_profile_model,
             )
+            fidelity = verify_rewrite(answer, adapted)
+            if not fidelity.accepted:
+                LOGGER.warning("Rejected profile rewrite: %s", fidelity.reason)
+                return answer
+            return adapted
         except Exception:
             LOGGER.exception("The profile model could not adapt the response")
             return answer
@@ -208,7 +277,10 @@ class AtlasApp:
         if self.model is None:
             self.say("Sorry, I do not understand that command and the local model is disabled.")
             return
-        domain = KnowledgeDomain.GENERAL if force_general else classify_domain(text)
+        routing = route_query(text, self.settings.routing_min_confidence)
+        domain = KnowledgeDomain.GENERAL if force_general else routing.domain
+        query = text if force_general else routing.query
+        self.console.append(f"Model route: {domain.value} ({routing.confidence:.0%}, {routing.reason})")
         model = {
             KnowledgeDomain.GENERAL: self.settings.llm_model,
             KnowledgeDomain.CODE: self.settings.llm_code_model,
@@ -216,13 +288,20 @@ class AtlasApp:
         }[domain]
         catalog = self.tools.catalog() if domain is KnowledgeDomain.GENERAL else []
         decision = self.model.decide(
-            text,
+            query,
             catalog,
             model=model,
             profile=self.user_profile,
+            history=self.memory.messages() if self.settings.memory_enabled else None,
+            specialty=domain.value,
         )
+        if self.settings.memory_enabled:
+            self.memory.add("user", query)
         if decision.kind == "answer":
-            self.say(self._adapt_model_answer(decision.message, domain))
+            answer = self._adapt_model_answer(decision.message, domain)
+            if self.settings.memory_enabled:
+                self.memory.add("assistant", answer)
+            self.say(answer)
             return
 
         tool = self.tools.get(decision.tool or "")
@@ -232,9 +311,7 @@ class AtlasApp:
             + json.dumps({"tool": tool.name, "arguments": arguments}, ensure_ascii=False, indent=2)
         )
         if tool.mutating:
-            confirmation = self.ask(
-                f"{decision.message} This will modify Google data. Say yes to confirm."
-            )
+            confirmation = self.ask(f"{decision.message} This will modify Google data. Say yes to confirm.")
             if not is_explicit_confirmation(confirmation):
                 self.say("The Google change was cancelled.")
                 return
@@ -252,7 +329,10 @@ class AtlasApp:
         except Exception:
             LOGGER.exception("The model could not summarize a successful tool result")
             summary = "The requested tool completed successfully. The result is shown on screen."
-        self.say(self._adapt_model_answer(summary, KnowledgeDomain.GENERAL))
+        answer = self._adapt_model_answer(summary, KnowledgeDomain.GENERAL)
+        if self.settings.memory_enabled:
+            self.memory.add("assistant", answer)
+        self.say(answer)
 
     def handle(self, text: str) -> bool:
         command = parse_command(text)
@@ -260,9 +340,15 @@ class AtlasApp:
             if command.intent is Intent.SHUTDOWN:
                 self.say("Goodbye!")
                 return False
+            if command.intent is Intent.CLEAR_MEMORY:
+                self.memory.clear()
+                self.say("La mémoire de cette session a été effacée.")
+                return True
+            if command.intent is Intent.STOP_SPEAKING:
+                self.speech.stop_speaking()
+                return True
             google_hint = any(
-                word in text.casefold()
-                for word in ("google", "drive", "sheet", "spreadsheet", "contacts")
+                word in text.casefold() for word in ("google", "drive", "sheet", "spreadsheet", "contacts")
             )
             if google_hint and self.settings.google_enabled:
                 self._model_command(text, force_general=True)
@@ -293,7 +379,7 @@ class AtlasApp:
             elif command.intent is Intent.THANKS:
                 self.say("You're welcome!")
             elif command.intent is Intent.STATUS:
-                self.say("I'm ready to help.")
+                self.say(f"I'm ready to help. Session memory contains {len(self.memory)} messages.")
             elif command.intent is Intent.IDENTITY:
                 self.say("I am Atlas, your local desktop assistant.")
             elif command.intent is Intent.CAPABILITIES:
@@ -319,18 +405,50 @@ class AtlasApp:
         detector = WakeWordDetector(key, self.settings.porcupine_keyword_path)
         self.speech.play_sound("wake.wav")
         while not self.console.closed:
-            if detector.wait(on_poll=self.console.pump):
+            queued = self.console.pop_input()
+            if queued:
+                if not self.handle(queued):
+                    break
+                continue
+
+            def poll() -> bool:
+                return self.console.pump() and not self.console.has_input()
+
+            if detector.wait(on_poll=poll):
                 command = self.ask("How can I assist you?")
                 if command and not self.handle(command):
                     break
         self.console.close()
 
+    def run_text(self) -> None:
+        self.console.append("Atlas text mode. Type /quit to exit or /code, /math, /general to route.")
+        while True:
+            try:
+                command = input("> ").strip()
+            except EOFError:
+                break
+            if command and not self.handle(command):
+                break
+        self.console.close()
 
-def main() -> int:
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run the Atlas local assistant")
+    parser.add_argument("--text", action="store_true", help="Use terminal input without audio or Tk")
+    args = parser.parse_args(argv)
     try:
         settings = Settings.from_env()
-        configure_logging(settings.log_dir)
-        AtlasApp(settings).run()
+        configure_logging(
+            settings.log_dir,
+            conversation_enabled=settings.conversation_logging,
+            max_bytes=settings.log_max_bytes,
+            retention_days=settings.log_retention_days,
+        )
+        text_mode = args.text or settings.input_mode == "text"
+        if settings.input_mode == "auto" and not settings.porcupine_access_key:
+            text_mode = True
+        app = AtlasApp(settings, text_mode=text_mode)
+        app.run_text() if text_mode else app.run()
     except KeyboardInterrupt:
         return 130
     except Exception as error:
@@ -338,3 +456,7 @@ def main() -> int:
         print(f"Atlas could not start: {error}", file=sys.stderr)
         return 1
     return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

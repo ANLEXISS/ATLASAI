@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import tempfile
+from collections.abc import Iterable
 from datetime import date, datetime, timedelta
 from pathlib import Path
-import tempfile
-from typing import Iterable
 
 
 class CalendarStore:
