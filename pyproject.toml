@@ -6,7 +6,9 @@ build-backend = "setuptools.build_meta"
 name = "atlas-local-assistant"
 version = "0.6.0"
 description = "A private local assistant with voice, terminal, and React chat interfaces"
+readme = "README.md"
 requires-python = ">=3.10"
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 dependencies = [
   "beautifulsoup4>=4.12,<5",
   "googlesearch-python>=1.2,<2",

@@ -11,6 +11,7 @@ config/google-client-secret.json
 config/google-token.json
 config/user-profile.json
 bin/contacts.json
+bin/*.ppn
 models/
 reports/*.json
 data/

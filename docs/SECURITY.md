@@ -18,8 +18,8 @@ secret values are requested without terminal echo and are never printed.
 
 Google OAuth client secrets and refresh tokens live under `config/`, are ignored
 by Git, and the token is written with owner-only permissions. They belong to
-HAL's local OAuth client; Codex/ChatGPT plugin credentials are never copied into
-HAL.
+Atlas's local OAuth client; Codex/ChatGPT plugin credentials are never copied
+into Atlas.
 
 ## Sensitive data
 

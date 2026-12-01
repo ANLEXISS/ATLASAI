@@ -63,6 +63,11 @@ requires `ATLAS_WEATHER_API_KEY` plus either `ATLAS_CITY` or
 `ATLAS_IPINFO_TOKEN`. Email requires `ATLAS_EMAIL_SENDER` and
 `ATLAS_EMAIL_PASSWORD`.
 
+Generate or download your own Porcupine keyword model and set
+`ATLAS_PORCUPINE_KEYWORD_PATH` to its local path. Keyword models are
+account/platform-specific and are intentionally not distributed by this
+repository. See [`docs/ASSETS.md`](docs/ASSETS.md) for the asset boundary.
+
 ## Local user profile
 
 Atlas can adapt language, detail, technical depth, mathematics explanations, and
@@ -211,7 +216,7 @@ atlas-secret status
 ## Google Workspace
 
 The Google plugins available in Codex/ChatGPT and the OAuth client used by this
-local Python application are separate security domains. For HAL itself, create a
+local Python application are separate security domains. For Atlas itself, create a
 Google Desktop OAuth client, enable Drive, Sheets, Calendar, and People APIs,
 place the downloaded secret at `config/google-client-secret.json`, and set
 `ATLAS_GOOGLE_ENABLED=true`. The first Google tool call opens the browser for

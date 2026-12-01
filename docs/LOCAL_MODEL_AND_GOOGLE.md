@@ -62,7 +62,7 @@ or bulk-update tools.
 ## Google authorization
 
 Codex/ChatGPT plugins do not expose their credentials to local Python programs.
-HAL therefore uses a separate Google Desktop OAuth client. Follow Google's
+Atlas therefore uses a separate Google Desktop OAuth client. Follow Google's
 [OAuth consent guide](https://developers.google.com/workspace/guides/configure-oauth-consent)
 and [desktop credential guide](https://developers.google.com/workspace/guides/create-credentials#desktop-app).
 
